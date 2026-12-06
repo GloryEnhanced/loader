@@ -1,112 +1,82 @@
 
 -- kryptonite.win
--- Compact editor interface
+-- LinoriaLib key loader
 
-local Players = game:GetService("Players")
-local UIS = game:GetService("UserInputService")
+local repo =
+    'https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/'
 
-local player = Players.LocalPlayer
+-- Load actual LinoriaLib
+local Library = loadstring(
+    game:HttpGet(repo .. 'Library.lua')
+)()
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "KryptoniteWin"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local ThemeManager = loadstring(
+    game:HttpGet(repo .. 'addons/ThemeManager.lua')
+)()
 
-local main = Instance.new("Frame")
-main.Size = UDim2.fromOffset(380, 280)
-main.Position = UDim2.new(0.5, -190, 0.5, -140)
-main.BackgroundColor3 = Color3.fromRGB(17, 17, 22)
-main.BorderSizePixel = 0
-main.Active = true
-main.Draggable = true
-main.Parent = gui
+local SaveManager = loadstring(
+    game:HttpGet(repo .. 'addons/SaveManager.lua')
+)()
 
-Instance.new("UICorner", main).CornerRadius =
-    UDim.new(0, 9)
+-- Window
+local Window = Library:CreateWindow({
+    Title = 'kryptonite.win',
+    Center = true,
+    AutoShow = true,
+    TabPadding = 8,
+    MenuFadeTime = 0.2
+})
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(91, 65, 120)
-stroke.Thickness = 1
-stroke.Parent = main
+-- Purple theme
+Library.AccentColor = Color3.fromRGB(160, 90, 255)
+Library.BackgroundColor = Color3.fromRGB(16, 16, 20)
+Library.MainColor = Color3.fromRGB(23, 23, 29)
+Library.OutlineColor = Color3.fromRGB(55, 48, 68)
+Library.FontColor = Color3.fromRGB(235, 230, 245)
 
--- TITLE
+-- Main tab
+local Tabs = {
+    Main = Window:AddTab('Loader')
+}
 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -24, 0, 42)
-title.Position = UDim2.fromOffset(12, 4)
-title.BackgroundTransparency = 1
-title.Text = "kryptonite.win"
-title.TextColor3 = Color3.fromRGB(204, 168, 255)
-title.TextSize = 19
-title.Font = Enum.Font.GothamBold
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = main
+-- Key group
+local KeyGroup = Tabs.Main:AddLeftGroupbox('Access')
 
--- DIVIDER
+-- Key input
+KeyGroup:AddInput('KeyInput', {
+    Default = '',
+    Numeric = false,
+    Finished = true,
+    Text = 'Put your key here',
+    Placeholder = 'Put your key here',
+    Tooltip = 'Enter your kryptonite.win access key',
+    Callback = function(Value)
+        getgenv().KryptoniteKey = Value
+    end
+})
 
-local divider = Instance.new("Frame")
-divider.Size = UDim2.new(1, -24, 0, 1)
-divider.Position = UDim2.fromOffset(12, 47)
-divider.BackgroundColor3 = Color3.fromRGB(65, 48, 82)
-divider.BorderSizePixel = 0
-divider.Parent = main
+-- Verify button
+KeyGroup:AddButton('Verify Key', function()
+    local key = getgenv().KryptoniteKey
 
--- EDITOR LABEL
+    if not key or key == '' then
+        Library:Notify('Please enter your key first.', 3)
+        return
+    end
 
-local label = Instance.new("TextLabel")
-label.Size = UDim2.new(1, -24, 0, 22)
-label.Position = UDim2.fromOffset(12, 55)
-label.BackgroundTransparency = 1
-label.Text = "SCRIPT EDITOR"
-label.TextColor3 = Color3.fromRGB(155, 145, 170)
-label.Font = Enum.Font.GothamMedium
-label.TextSize = 11
-label.TextXAlignment = Enum.TextXAlignment.Left
-label.Parent = main
-
--- TEXT BOX
-
-local editor = Instance.new("TextBox")
-editor.Size = UDim2.new(1, -24, 0, 155)
-editor.Position = UDim2.fromOffset(12, 82)
-editor.BackgroundColor3 = Color3.fromRGB(25, 24, 31)
-editor.TextColor3 = Color3.fromRGB(225, 220, 235)
-editor.PlaceholderColor3 = Color3.fromRGB(120, 115, 135)
-editor.PlaceholderText = "-- type here..."
-editor.Text = ""
-editor.TextSize = 13
-editor.Font = Enum.Font.Code
-editor.TextXAlignment = Enum.TextXAlignment.Left
-editor.TextYAlignment = Enum.TextYAlignment.Top
-editor.MultiLine = true
-editor.ClearTextOnFocus = false
-editor.TextWrapped = false
-editor.Parent = main
-
-Instance.new("UICorner", editor).CornerRadius =
-    UDim.new(0, 6)
-
-local editorStroke = Instance.new("UIStroke")
-editorStroke.Color = Color3.fromRGB(57, 49, 68)
-editorStroke.Parent = editor
-
--- CLEAR BUTTON
-
-local clear = Instance.new("TextButton")
-clear.Size = UDim2.fromOffset(75, 27)
-clear.Position = UDim2.new(1, -87, 1, -34)
-clear.BackgroundColor3 = Color3.fromRGB(52, 40, 68)
-clear.Text = "Clear"
-clear.TextColor3 = Color3.fromRGB(220, 205, 240)
-clear.TextSize = 12
-clear.Font = Enum.Font.GothamMedium
-clear.Parent = main
-
-Instance.new("UICorner", clear).CornerRadius =
-    UDim.new(0, 5)
-
-clear.MouseButton1Click:Connect(function()
-    editor.Text = ""
+    -- Connect this to your own secure key-validation service.
+    Library:Notify('Key verification is not configured yet.', 4)
 end)
 
-print("kryptonite.win loaded")
+-- UI settings
+local Settings = Window:AddTab('Settings')
+local MenuGroup = Settings:AddLeftGroupbox('Interface')
+
+MenuGroup:AddLabel('kryptonite.win')
+MenuGroup:AddLabel('LinoriaLib Interface')
+
+MenuGroup:AddButton('Unload Interface', function()
+    Library:Unload()
+end)
+
+print('kryptonite.win loader initialized')
